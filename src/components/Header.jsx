@@ -22,7 +22,8 @@ const Header = () => {
 
                 <nav className="flex items-center gap-6">
                     <Link to="/" className="hover:text-purple-400 transition-colors font-medium">Inicio</Link>
-                    <Link to="/games" className="hover:text-purple-400 transition-colors font-medium">Explorar</Link>
+                    <Link to="/games" className="hover:text-purple-400 transition-colors font-medium">Juegos</Link>
+                    <Link to="/publishers" className="hover:text-purple-400 transition-colors font-medium">Editores</Link>
                 </nav>
 
                 <form onSubmit={handleSearch} className="relative w-full md:w-64">

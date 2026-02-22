@@ -42,9 +42,24 @@ export const getGameDetails = async (id) => {
     return fetchFromApi(`/games/${id}`);
 };
 
-export const getAllGames = async (page = 1) => {
+export const getAllGames = async (params = {}) => {
     return fetchFromApi('/games', {
+        page: params.page || 1,
+        page_size: 20,
+        genres: params.genres,
+        tags: params.tags,
+        publishers: params.publishers,
+    });
+};
+
+export const getPublishers = async (page = 1, search = '') => {
+    return fetchFromApi('/publishers', {
         page: page,
         page_size: 20,
+        search: search,
     });
+};
+
+export const getPublisherDetails = async (id) => {
+    return fetchFromApi(`/publishers/${id}`);
 };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import { getGameDetails } from '../services/api';
 
 const GameDetails = () => {
@@ -24,7 +24,6 @@ const GameDetails = () => {
 
     const toggleFavorite = () => {
         setIsFavorite(!isFavorite);
-        // TODO: Implement actual persistent storage for favorites
     };
 
     if (loading) return (
@@ -34,6 +33,8 @@ const GameDetails = () => {
     );
 
     if (!game) return <div className="text-white text-center mt-10">Juego no encontrado</div>;
+
+    const publisher = game.publishers?.[0];
 
     return (
         <div className="min-h-screen bg-gray-900 text-white">
@@ -99,7 +100,16 @@ const GameDetails = () => {
                                 </div>
                                 <div className="flex justify-between">
                                     <span className="text-gray-400">Editor</span>
-                                    <span>{game.publishers?.[0]?.name || 'N/A'}</span>
+                                    {publisher ? (
+                                        <Link
+                                            to={`/publisher/${publisher.slug || publisher.id}`}
+                                            className="text-purple-400 hover:text-purple-300 hover:underline transition-colors"
+                                        >
+                                            {publisher.name}
+                                        </Link>
+                                    ) : (
+                                        <span>N/A</span>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -108,9 +118,13 @@ const GameDetails = () => {
                             <h3 className="text-xl font-bold mb-4 border-b border-gray-700 pb-2">Géneros</h3>
                             <div className="flex flex-wrap gap-2">
                                 {game.genres?.map((genre) => (
-                                    <span key={genre.id} className="text-sm bg-purple-900/30 text-purple-300 px-2 py-1 rounded">
+                                    <Link
+                                        key={genre.id}
+                                        to={`/games?genres=${genre.slug}`}
+                                        className="text-sm bg-purple-900/30 text-purple-300 px-2 py-1 rounded hover:bg-purple-800/40 transition-colors"
+                                    >
                                         {genre.name}
-                                    </span>
+                                    </Link>
                                 ))}
                             </div>
                         </div>
@@ -118,10 +132,14 @@ const GameDetails = () => {
                         <div className="bg-gray-800 p-6 rounded-xl border border-gray-700">
                             <h3 className="text-xl font-bold mb-4 border-b border-gray-700 pb-2">Etiquetas</h3>
                             <div className="flex flex-wrap gap-2">
-                                {game.tags?.slice(0, 10).map((tag) => (
-                                    <span key={tag.id} className="text-xs bg-gray-700 text-gray-400 px-2 py-1 rounded">
+                                {game.tags?.slice(0, 15).map((tag) => (
+                                    <Link
+                                        key={tag.id}
+                                        to={`/games?tags=${tag.slug}`}
+                                        className="text-xs bg-gray-700 text-gray-400 px-2 py-1 rounded hover:bg-gray-600 hover:text-white transition-colors"
+                                    >
                                         {tag.name}
-                                    </span>
+                                    </Link>
                                 ))}
                             </div>
                         </div>

@@ -5,6 +5,8 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import Games from './pages/Games';
 import GameDetails from './pages/GameDetails';
+import PublisherSearch from './pages/PublisherSearch';
+import PublisherDetails from './pages/PublisherDetails';
 import ScrollToTop from './components/ScrollToTop';
 
 function App() {
@@ -18,6 +20,8 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/games" element={<Games />} />
             <Route path="/game/:id" element={<GameDetails />} />
+            <Route path="/publishers" element={<PublisherSearch />} />
+            <Route path="/publisher/:slug" element={<PublisherDetails />} />
           </Routes>
         </main>
         <Footer />
