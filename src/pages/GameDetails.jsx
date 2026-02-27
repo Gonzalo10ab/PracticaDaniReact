@@ -1,29 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { getGameDetails } from '../services/api';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchGameDetails, toggleFavorite as toggleFavoriteRedux } from '../redux/slices/gameSlice';
 
 const GameDetails = () => {
     const { id } = useParams();
-    const [game, setGame] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [isFavorite, setIsFavorite] = useState(false);
+    const dispatch = useDispatch();
+    const { currentGame: game, loading, favorites } = useSelector((state) => state.game);
 
     useEffect(() => {
-        const fetchDetails = async () => {
-            try {
-                const data = await getGameDetails(id);
-                setGame(data);
-            } catch (error) {
-                console.error('Error fetching details:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchDetails();
-    }, [id]);
+        dispatch(fetchGameDetails(id));
+    }, [id, dispatch]);
 
-    const toggleFavorite = () => {
-        setIsFavorite(!isFavorite);
+    const isFavorite = favorites.some(f => f.id === parseInt(id));
+
+    const handleToggleFavorite = () => {
+        if (game) {
+            dispatch(toggleFavoriteRedux(game));
+        }
     };
 
     if (loading) return (
@@ -46,8 +40,8 @@ const GameDetails = () => {
                         <h1 className="text-5xl font-bold mb-4 drop-shadow-xl">{game.name}</h1>
                         <div className="flex gap-4">
                             <button
-                                onClick={toggleFavorite}
-                                className={`px-6 py-2 rounded-full font-semibold transition-all ${isFavorite ? 'bg-pink-600 text-white' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}
+                                onClick={handleToggleFavorite}
+                                className={`px-6 py-2 rounded-full font-semibold transition-all ${isFavorite ? 'bg-pink-600 text-white shadow-[0_0_15px_rgba(219,39,119,0.4)]' : 'bg-gray-800 text-gray-300 hover:bg-gray-700'}`}
                             >
                                 {isFavorite ? '♥ Favorito' : '♡ Añadir a favoritos'}
                             </button>

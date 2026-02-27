@@ -1,26 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getPopularGames } from '../services/api';
+import { fetchPopularGames } from '../redux/slices/gameSlice';
+import { useDispatch, useSelector } from 'react-redux';
 import Slider from '../components/Slider';
 import GameCard from '../components/GameCard';
 
 const Home = () => {
-    const [popularGames, setPopularGames] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const dispatch = useDispatch();
+    const { popularGames, loading } = useSelector((state) => state.game);
 
     useEffect(() => {
-        const fetchGames = async () => {
-            try {
-                const data = await getPopularGames();
-                setPopularGames(data.results);
-            } catch (error) {
-                console.error('Failed to fetch games', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchGames();
-    }, []);
+        if (popularGames.length === 0) {
+            dispatch(fetchPopularGames());
+        }
+    }, [dispatch, popularGames.length]);
 
     return (
         <div className="min-h-screen bg-gray-900 text-white pb-12">

@@ -1,31 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
-import { getPublishers } from '../services/api';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchPublishers } from '../redux/slices/gameSlice';
 
 const PublisherSearch = () => {
-    const [publishers, setPublishers] = useState([]);
-    const [loading, setLoading] = useState(true);
+    const dispatch = useDispatch();
+    const { publishersList: publishers, loading, hasMore, error } = useSelector((state) => state.game);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const query = searchParams.get('search') || '';
     const page = parseInt(searchParams.get('page') || '1');
-    const [hasMore, setHasMore] = useState(true);
 
     useEffect(() => {
-        const fetchPublishers = async () => {
-            setLoading(true);
-            try {
-                const data = await getPublishers(page, query);
-                setPublishers(data.results);
-                setHasMore(data.next !== null);
-            } catch (error) {
-                console.error('Error fetching publishers:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchPublishers();
-    }, [page, query]);
+        dispatch(fetchPublishers({ page, query }));
+    }, [page, query, dispatch]);
 
     const handleSearch = (e) => {
         e.preventDefault();
@@ -36,6 +24,8 @@ const PublisherSearch = () => {
     const handlePageChange = (newPage) => {
         setSearchParams({ search: query, page: newPage });
     };
+
+    if (error) return <div className="text-white text-center mt-10">Error: {error}</div>;
 
     return (
         <div className="min-h-screen bg-gray-900 text-white py-8">

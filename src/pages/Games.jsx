@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { getAllGames, searchGames } from '../services/api';
+import { useDispatch, useSelector } from 'react-redux';
+import { searchGames, fetchAllGames, resetSearchResults } from '../redux/slices/gameSlice';
 import GameCard from '../components/GameCard';
 
 const Games = () => {
-    const [games, setGames] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [hasMore, setHasMore] = useState(true);
+    const dispatch = useDispatch();
+    const { searchResults, allGames, loading, loadingGames, hasMore, error } = useSelector((state) => state.game);
     const [searchParams, setSearchParams] = useSearchParams();
 
     const query = searchParams.get('search');
@@ -16,33 +16,24 @@ const Games = () => {
     const publishers = searchParams.get('publishers');
 
     useEffect(() => {
-        const fetchData = async () => {
-            setLoading(true);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
 
-            try {
-                let data;
-                if (query) {
-                    data = await searchGames(query);
-                } else {
-                    data = await getAllGames({
-                        page,
-                        genres,
-                        tags,
-                        publishers
-                    });
-                }
-                setGames(data.results);
-                setHasMore(data.next !== null);
-            } catch (error) {
-                console.error('Error fetching games:', error);
-            } finally {
-                setLoading(false);
-            }
-        };
+        if (query) {
+            dispatch(searchGames(query));
+        } else {
+            // Clean search results when not searching
+            dispatch(resetSearchResults());
+            dispatch(fetchAllGames({
+                page,
+                genres,
+                tags,
+                publishers
+            }));
+        }
+    }, [query, page, genres, tags, publishers, dispatch]);
 
-        fetchData();
-    }, [query, page, genres, tags, publishers]);
+    const displayGames = query ? searchResults : allGames;
+    const isLoading = query ? loading : loadingGames;
 
     const handlePageChange = (newPage) => {
         const newParams = new URLSearchParams(searchParams);
@@ -66,6 +57,8 @@ const Games = () => {
         return 'Todos los juegos';
     };
 
+    if (error) return <div className="text-white text-center mt-10">Error: {error}</div>;
+
     return (
         <div className="min-h-screen bg-gray-900 text-white py-8">
             <div className="container mx-auto px-4">
@@ -73,15 +66,15 @@ const Games = () => {
                     {getTitle()}
                 </h1>
 
-                {loading ? (
+                {isLoading ? (
                     <div className="flex justify-center items-center h-64">
                         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-purple-500"></div>
                     </div>
                 ) : (
                     <>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                            {games.length > 0 ? (
-                                games.map((game) => (
+                            {displayGames.length > 0 ? (
+                                displayGames.map((game) => (
                                     <GameCard key={game.id} game={game} />
                                 ))
                             ) : (
@@ -91,7 +84,7 @@ const Games = () => {
                             )}
                         </div>
 
-                        {games.length > 0 && (
+                        {!query && displayGames.length > 0 && (
                             <div className="flex justify-center mt-12 gap-4">
                                 <button
                                     onClick={handlePrevious}
